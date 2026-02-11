@@ -22,6 +22,7 @@ body {
     background: linear-gradient(-45deg, #ff758c, #ff7eb3, #a18cd1, #fbc2eb);
     background-size: 400% 400%;
     animation: gradientBG 15s ease infinite;
+    cursor: none; /* hide default cursor for heart cursor */
 }
 
 @keyframes gradientBG {
@@ -130,11 +131,13 @@ button:hover {
     background: rgba(255,255,255,0.15);
     backdrop-filter: blur(15px);
     transition: 0.4s;
+    opacity: 0;
+    transform: translateY(30px);
 }
 
-.card:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 20px rgba(255,255,255,0.6);
+.card.show {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .typewriter {
@@ -165,11 +168,69 @@ footer {
     font-size: 18px;
     opacity: 0.9;
 }
+
+/* Secret Love Note */
+#loveNote {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.love-note-content {
+  background: rgba(255,255,255,0.95);
+  color: #ff4f81;
+  padding: 40px;
+  border-radius: 25px;
+  text-align: center;
+  font-size: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.love-note-content button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-weight: 600;
+  background: #ff4f81;
+  color: white;
+}
+
+/* Heart cursor */
+#heartCursor {
+  position: fixed;
+  width: 25px;
+  height: 25px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #ff4f81;
+  z-index: 10000;
+}
+
+#heartCursor::before,
+#heartCursor::after {
+  content: '';
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  background: #ff4f81;
+  border-radius: 50%;
+}
+
+#heartCursor::before { top: -12.5px; left: 0; }
+#heartCursor::after { left: -12.5px; top: 0; }
 </style>
 </head>
 
 <body>
 
+<!-- Floating Hearts -->
 <script>
 for(let i=0;i<25;i++){
     let heart=document.createElement("div");
@@ -180,15 +241,20 @@ for(let i=0;i<25;i++){
 }
 </script>
 
+<!-- Custom Heart Cursor -->
+<div id="heartCursor"></div>
+
+<!-- Hero Section -->
 <section>
 <div class="glass">
-<h1>Happy Promise Day, <br> <span>Bunny</span> ❤️</h1>
+<h1>Happy Promise Day, <br> <span style="color:#fff;">Bunny <span class="heart-emoji" onclick="showLoveNote()">❤️</span></span></h1>
 <p>Every moment with you feels magical.  
 Today I want to make promises that last forever.</p>
-<button onclick="document.querySelector('#journey').scrollIntoView()">Begin Our Story ❤️</button>
+<button onclick="document.querySelector('#journey').scrollIntoView();">Begin Our Story ❤️</button>
 </div>
 </section>
 
+<!-- Journey Section -->
 <section id="journey">
 <div class="glass">
 <h2>Our Beautiful Journey</h2>
@@ -197,10 +263,11 @@ Since the day we first talked on 2 August, my life has never been the same.
 What started as a simple conversation slowly became the most beautiful part of my life.  
 Every laugh, every small moment, every memory with you means everything to me, Bunny.
 </p>
-<button onclick="document.querySelector('#promises').scrollIntoView()">See My Promises 💍</button>
+<button onclick="document.querySelector('#promises').scrollIntoView();">See My Promises 💍</button>
 </div>
 </section>
 
+<!-- Promises Section -->
 <section id="promises">
 <div class="glass">
 <h2>My Promises To You</h2>
@@ -217,6 +284,7 @@ Every laugh, every small moment, every memory with you means everything to me, B
 </div>
 </section>
 
+<!-- Surprise Section -->
 <section id="surprise">
 <div class="glass">
 <h2>My Heart Says...</h2>
@@ -225,7 +293,17 @@ Every laugh, every small moment, every memory with you means everything to me, B
 </div>
 </section>
 
+<!-- Secret Love Note -->
+<div id="loveNote">
+  <div class="love-note-content">
+    Bunny… you make every single day magical 💖
+    <br>
+    <button onclick="closeLoveNote()">Close</button>
+  </div>
+</div>
+
 <script>
+// Scroll animation
 const observer = new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
         if(entry.isIntersecting){
@@ -235,6 +313,18 @@ const observer = new IntersectionObserver(entries=>{
 });
 document.querySelectorAll(".glass").forEach(el=>observer.observe(el));
 
+// Animate Promise Cards one by one
+const cards = document.querySelectorAll(".card");
+const cardObserver = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+        if(entry.isIntersecting){
+            entry.target.classList.add("show");
+        }
+    });
+});
+cards.forEach(card=>cardObserver.observe(card));
+
+// Typewriter
 function typeWriter(text, element, speed=50){
     let i=0;
     function typing(){
@@ -256,6 +346,7 @@ function showSurprise(){
     createConfetti();
 }
 
+// Confetti
 function createConfetti(){
     for(let i=0;i<100;i++){
         let conf=document.createElement("div");
@@ -267,6 +358,21 @@ function createConfetti(){
         setTimeout(()=>conf.remove(),3000);
     }
 }
+
+// Secret Love Note
+function showLoveNote(){
+  document.getElementById("loveNote").style.display="flex";
+}
+function closeLoveNote(){
+  document.getElementById("loveNote").style.display="none";
+}
+
+// Heart Cursor
+const heartCursor = document.getElementById("heartCursor");
+document.addEventListener("mousemove", e => {
+    heartCursor.style.left = e.clientX + "px";
+    heartCursor.style.top = e.clientY + "px";
+});
 </script>
 
 </body>
